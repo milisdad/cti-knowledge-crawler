@@ -57,7 +57,9 @@ tambahan untuk LLM tanpa perlu parsing XML/STIX lagi di downstream.
 
 ## Referensi
 
-- Kurniawan, K. et al. (2021). *An ATT&CK-KG for Linking Cybersecurity
-  Attacks to Adversary Tactics and Techniques.*
+- Kurniawan, K., Ekelhart, A., & Kiesling, E. (2021). *An ATT&CK-KG for
+  Linking Cybersecurity Attacks to Adversary Tactics and Techniques.*
+  [ceur-ws.org/Vol-2980/paper363.pdf](https://ceur-ws.org/Vol-2980/paper363.pdf)
 - Ghidini, E. et al. (2019). *The SEPSES Knowledge Graph: An Integrated
-  Resource for Cybersecurity.*
+  Resource for Cybersecurity.* DOI:
+  [10.1007/978-3-030-30796-7_13](https://link.springer.com/10.1007/978-3-030-30796-7_13)
