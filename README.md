@@ -18,12 +18,17 @@ LLM, bukan basis data graph yang di-query terpisah.
 | MITRE ATT&CK (Enterprise) | MITRE | STIX 2.1 → JSON | Tinggi | `crawlers/attack.py` |
 | CWE | MITRE | XML | Tinggi | `crawlers/cwe.py` |
 | CAPEC | MITRE | XML | Tinggi | `crawlers/capec.py` |
+| CISA KEV (Known Exploited Vulnerabilities) | CISA | JSON | Tinggi | `crawlers/cisa_kev.py` |
 | CPE | NIST | XML/JSON | Sedang | belum diotomasi |
 | Sigma Rules | SigmaHQ | YAML (git) | Sedang | belum diotomasi: `git clone https://github.com/SigmaHQ/sigma.git` |
 | Snort Rules | Cisco/Snort | `.rules` | Sedang | belum diotomasi: `wget https://www.snort.org/downloads/community/community-rules.tar.gz` |
 
 CVSS tidak punya crawler terpisah, datanya sudah termasuk dalam response
 NVD (`metrics.cvssMetricV31`/`V30`/`V2`).
+
+CISA KEV melengkapi CVE/CVSS dengan sinyal yang berbeda: bukan skor
+statis, tapi daftar CVE yang **terbukti dieksploitasi aktif** di
+lapangan. Data ini karya pemerintah AS (public domain domestik).
 
 ## Menjalankan
 
@@ -39,6 +44,7 @@ python -m crawlers.nvd_cve --out data/nvd --last-mod-days 30
 python -m crawlers.attack --out data/attack
 python -m crawlers.cwe --out data/cwe
 python -m crawlers.capec --out data/capec
+python -m crawlers.cisa_kev --out data/cisa_kev
 ```
 
 Output masing-masing crawler adalah JSON yang sudah disederhanakan (ID,
@@ -52,6 +58,8 @@ tambahan untuk LLM tanpa perlu parsing XML/STIX lagi di downstream.
 - ATT&CK diperbarui berkala (sekitar 2x/tahun), jalankan ulang
   `crawlers/attack.py` untuk update ke versi terbaru.
 - CWE dan CAPEC diperbarui sekitar 1x/tahun.
+- CISA KEV diperbarui harian oleh CISA (per Agustus 2026 berisi 1674
+  entri), jalankan ulang `crawlers/cisa_kev.py` untuk data terbaru.
 - Direktori `data/` (hasil crawl) sengaja tidak di-commit (lihat
   `.gitignore`), jalankan crawler sendiri untuk memperoleh datanya.
 

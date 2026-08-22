@@ -1,6 +1,6 @@
 """
 run_all.py: Jalankan seluruh crawler prioritas TINGGI secara berurutan:
-NVD (CVE+CVSS), MITRE ATT&CK, CWE, CAPEC.
+NVD (CVE+CVSS), MITRE ATT&CK, CWE, CAPEC, CISA KEV.
 
 Pemakaian:
     python run_all.py --out data
@@ -8,7 +8,7 @@ Pemakaian:
 import argparse
 from pathlib import Path
 
-from crawlers import attack, capec, cwe, nvd_cve
+from crawlers import attack, capec, cisa_kev, cwe, nvd_cve
 import os
 
 
@@ -33,6 +33,9 @@ def main():
 
     print("\n=== CAPEC ===")
     capec.crawl(base / "capec")
+
+    print("\n=== CISA KEV ===")
+    cisa_kev.crawl(base / "cisa_kev")
 
     print("\nSelesai. Lihat README.md untuk sumber prioritas SEDANG/OPSIONAL "
           "(CPE, Sigma Rules, Snort Rules) yang belum diotomasi di sini.")
