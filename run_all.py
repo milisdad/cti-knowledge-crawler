@@ -1,5 +1,5 @@
 """
-run_all.py — Jalankan seluruh crawler prioritas TINGGI secara berurutan:
+run_all.py: Jalankan seluruh crawler prioritas TINGGI secara berurutan:
 NVD (CVE+CVSS), MITRE ATT&CK, CWE, CAPEC.
 
 Pemakaian:

@@ -1,5 +1,5 @@
 """
-capec.py — Crawler CAPEC (Common Attack Pattern Enumeration and
+capec.py: Crawler CAPEC (Common Attack Pattern Enumeration and
 Classification) dari MITRE, XML lengkap, disederhanakan jadi daftar
 attack pattern (ID, nama, deskripsi, likelihood, severity).
 

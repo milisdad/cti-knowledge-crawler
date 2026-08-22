@@ -4,11 +4,11 @@ Kumpulan crawler untuk mengumpulkan korpus **Cyber Security Knowledge**
 (CVE, CVSS, CWE, CAPEC, MITRE ATT&CK) dari sumber resmi terbuka.
 
 Teknik pengumpulan data mengikuti pendekatan yang dipakai Kurniawan et al.
-(2021, ATT&CK-KG) dan Ghidini et al. (2019, SEPSES Knowledge Graph) —
+(2021, ATT&CK-KG) dan Ghidini et al. (2019, SEPSES Knowledge Graph), yaitu
 **hanya cara mengumpulkan datanya**, tanpa mengadopsi struktur knowledge
 graph (RDF/SPARQL) yang dibangun kedua penelitian tersebut. Korpus hasil
 crawler ini dipakai sebagai referensi kontekstual untuk memperkaya analisis
-LLM (bukan basis data graph yang di-query terpisah).
+LLM, bukan basis data graph yang di-query terpisah.
 
 ## Sumber yang dicakup
 
@@ -19,10 +19,10 @@ LLM (bukan basis data graph yang di-query terpisah).
 | CWE | MITRE | XML | Tinggi | `crawlers/cwe.py` |
 | CAPEC | MITRE | XML | Tinggi | `crawlers/capec.py` |
 | CPE | NIST | XML/JSON | Sedang | belum diotomasi |
-| Sigma Rules | SigmaHQ | YAML (git) | Sedang | belum diotomasi — `git clone https://github.com/SigmaHQ/sigma.git` |
-| Snort Rules | Cisco/Snort | `.rules` | Sedang | belum diotomasi — `wget https://www.snort.org/downloads/community/community-rules.tar.gz` |
+| Sigma Rules | SigmaHQ | YAML (git) | Sedang | belum diotomasi: `git clone https://github.com/SigmaHQ/sigma.git` |
+| Snort Rules | Cisco/Snort | `.rules` | Sedang | belum diotomasi: `wget https://www.snort.org/downloads/community/community-rules.tar.gz` |
 
-CVSS tidak punya crawler terpisah — datanya sudah termasuk dalam response
+CVSS tidak punya crawler terpisah, datanya sudah termasuk dalam response
 NVD (`metrics.cvssMetricV31`/`V30`/`V2`).
 
 ## Menjalankan
@@ -42,18 +42,18 @@ python -m crawlers.capec --out data/capec
 ```
 
 Output masing-masing crawler adalah JSON yang sudah disederhanakan (ID,
-nama, deskripsi, dan field relevan lain) — siap dipakai sebagai konteks
+nama, deskripsi, dan field relevan lain), siap dipakai sebagai konteks
 tambahan untuk LLM tanpa perlu parsing XML/STIX lagi di downstream.
 
 ## Catatan
 
 - NVD API: tanpa `NVD_API_KEY`, rate limit 5 request/30 detik (lambat untuk
-  crawl penuh ~seluruh database CVE). Dengan key, 50 request/30 detik.
-- ATT&CK diperbarui berkala (~2x/tahun) — jalankan ulang `crawlers/attack.py`
-  untuk update ke versi terbaru.
-- CWE dan CAPEC diperbarui ~1x/tahun.
-- Direktori `data/` (hasil crawl) sengaja tidak di-commit (lihat `.gitignore`)
-  — jalankan crawler sendiri untuk memperoleh datanya.
+  crawl penuh seluruh database CVE). Dengan key, 50 request/30 detik.
+- ATT&CK diperbarui berkala (sekitar 2x/tahun), jalankan ulang
+  `crawlers/attack.py` untuk update ke versi terbaru.
+- CWE dan CAPEC diperbarui sekitar 1x/tahun.
+- Direktori `data/` (hasil crawl) sengaja tidak di-commit (lihat
+  `.gitignore`), jalankan crawler sendiri untuk memperoleh datanya.
 
 ## Referensi
 

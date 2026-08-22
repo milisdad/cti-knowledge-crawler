@@ -1,5 +1,5 @@
 """
-nvd_cve.py — Crawler CVE + CVSS dari NVD API 2.0.
+nvd_cve.py: Crawler CVE + CVSS dari NVD API 2.0.
 
 CVSS sudah termasuk dalam data NVD (field metrics.cvssMetricV31/V30/V2),
 jadi tidak perlu crawler terpisah untuk CVSS.
@@ -41,7 +41,7 @@ def crawl(out_dir: Path, api_key: str | None, last_mod_days: int | None) -> None
         end = datetime.now(timezone.utc)
         start = end - timedelta(days=last_mod_days)
         # NVD API mensyaratkan offset dengan titik dua (+00:00), bukan format
-        # %z bawaan Python (+0000) — request dengan +0000 ditolak (404).
+        # %z bawaan Python (+0000): request dengan +0000 ditolak (404).
         params["lastModStartDate"] = start.strftime("%Y-%m-%dT%H:%M:%S.000+00:00")
         params["lastModEndDate"] = end.strftime("%Y-%m-%dT%H:%M:%S.000+00:00")
 
@@ -76,7 +76,7 @@ def main():
 
     api_key = os.getenv("NVD_API_KEY")
     if not api_key:
-        print("[nvd_cve] NVD_API_KEY tidak di-set — pakai rate limit tanpa key "
+        print("[nvd_cve] NVD_API_KEY tidak di-set, pakai rate limit tanpa key "
               "(5 req/30s, jauh lebih lambat).", file=sys.stderr)
 
     crawl(Path(args.out), api_key, args.last_mod_days)

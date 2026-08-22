@@ -1,5 +1,5 @@
 """
-cwe.py — Crawler CWE (Common Weakness Enumeration) dari MITRE, XML lengkap,
+cwe.py: Crawler CWE (Common Weakness Enumeration) dari MITRE, XML lengkap,
 disederhanakan jadi daftar weakness (ID, nama, deskripsi, severity mapping).
 
 Pemakaian:

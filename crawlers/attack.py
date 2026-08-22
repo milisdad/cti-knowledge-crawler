@@ -1,5 +1,5 @@
 """
-attack.py — Crawler MITRE ATT&CK (Enterprise) dalam format STIX 2.1,
+attack.py: Crawler MITRE ATT&CK (Enterprise) dalam format STIX 2.1,
 disederhanakan jadi daftar technique yang mudah dikonsumsi (mis. untuk
 konteks LLM), mengikuti pendekatan Kurniawan (2021) yang memakai Enterprise
 ATT&CK sebagai sumber utama.
