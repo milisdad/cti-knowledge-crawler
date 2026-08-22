@@ -1,22 +1,29 @@
 """
-run_all.py: Jalankan seluruh crawler prioritas TINGGI secara berurutan:
-NVD (CVE+CVSS), MITRE ATT&CK, CWE, CAPEC, CISA KEV.
+run_all.py: Jalankan seluruh crawler yang tersedia secara berurutan: NVD
+(CVE+CVSS), MITRE ATT&CK, CWE, CAPEC, CISA KEV, EPSS, D3FEND, Atomic Red
+Team, dan (opsional, besar) CISA Vulnrichment.
 
 Pemakaian:
     python run_all.py --out data
+    python run_all.py --out data --skip-vulnrichment  # lewati clone ~300 MB
 """
 import argparse
 from pathlib import Path
 
-from crawlers import attack, capec, cisa_kev, cwe, nvd_cve
+from crawlers import (
+    atomic_red_team, attack, capec, cisa_kev, cwe, d3fend, epss, nvd_cve,
+    vulnrichment,
+)
 import os
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Jalankan semua crawler prioritas tinggi")
+    ap = argparse.ArgumentParser(description="Jalankan semua crawler yang tersedia")
     ap.add_argument("--out", default="data", help="Direktori output dasar")
     ap.add_argument("--last-mod-days", type=int, default=None,
                      help="Batasi crawl CVE ke N hari terakhir (kosongkan = seluruh database)")
+    ap.add_argument("--skip-vulnrichment", action="store_true",
+                     help="Lewati CISA Vulnrichment (shallow clone ~300 MB, paling lambat)")
     args = ap.parse_args()
 
     base = Path(args.out)
@@ -36,6 +43,21 @@ def main():
 
     print("\n=== CISA KEV ===")
     cisa_kev.crawl(base / "cisa_kev")
+
+    print("\n=== EPSS ===")
+    epss.crawl(base / "epss")
+
+    print("\n=== D3FEND ===")
+    d3fend.crawl(base / "d3fend")
+
+    print("\n=== Atomic Red Team ===")
+    atomic_red_team.crawl(base / "atomic_red_team")
+
+    if not args.skip_vulnrichment:
+        print("\n=== CISA Vulnrichment (shallow clone, mungkin beberapa menit) ===")
+        vulnrichment.crawl(base / "vulnrichment")
+    else:
+        print("\n=== CISA Vulnrichment dilewati (--skip-vulnrichment) ===")
 
     print("\nSelesai. Lihat README.md untuk sumber prioritas SEDANG/OPSIONAL "
           "(CPE, Sigma Rules, Snort Rules) yang belum diotomasi di sini.")
