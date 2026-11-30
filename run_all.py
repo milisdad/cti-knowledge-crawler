@@ -14,7 +14,7 @@ from crawlers import (
     atomic_red_team, attack, capec, cisa_kev, cwe, d3fend, epss, nvd_cve,
     vulnrichment,
 )
-from crawlers.env import get_nvd_api_key, load_dotenv
+from crawlers.env import API_KEY_HELP, get_nvd_api_key, load_dotenv
 
 
 def main():
@@ -24,11 +24,12 @@ def main():
                      help="Batasi crawl CVE ke N hari terakhir (kosongkan = seluruh database)")
     ap.add_argument("--skip-vulnrichment", action="store_true",
                      help="Lewati CISA Vulnrichment (shallow clone ~300 MB, paling lambat)")
+    ap.add_argument("--api-key", default=None, help=API_KEY_HELP)
     args = ap.parse_args()
 
     base = Path(args.out)
     load_dotenv()               # baca NVD_API_KEY dari .env bila ada
-    api_key = get_nvd_api_key()
+    api_key = get_nvd_api_key(args.api_key)
 
     print("=== NVD (CVE + CVSS) ===")
     nvd_cve.crawl(base / "nvd", api_key, args.last_mod_days)

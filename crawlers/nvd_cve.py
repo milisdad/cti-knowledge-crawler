@@ -5,8 +5,9 @@ CVSS sudah termasuk dalam data NVD (field metrics.cvssMetricV31/V30/V2),
 jadi tidak perlu crawler terpisah untuk CVSS.
 
 Pemakaian:
-    cp .env.example .env       # isi NVD_API_KEY (opsional, dibaca otomatis)
-    python -m crawlers.nvd_cve --out data/nvd --last-mod-days 30
+    python -m crawlers.nvd_cve --out data/nvd --last-mod-days 30 --api-key KEY
+    # atau tanpa opsi: export NVD_API_KEY=KEY, atau isi NVD_API_KEY di .env
+    # (cp .env.example .env). Prioritas: --api-key > NVD_API_KEY > .env
 
 Kepatuhan terhadap ketentuan NVD API 2.0
 (https://nvd.nist.gov/developers/start-here):
@@ -30,7 +31,7 @@ from pathlib import Path
 
 import requests
 
-from crawlers.env import get_nvd_api_key, load_dotenv
+from crawlers.env import API_KEY_HELP, get_nvd_api_key, load_dotenv
 
 NVD_BASE = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 PAGE_SIZE = 2000            # batas maksimum resultsPerPage NVD
@@ -147,11 +148,12 @@ def main():
                      help="Hanya ambil CVE yang dimodifikasi N hari terakhir "
                           "(kosongkan untuk crawl seluruh database; rentang "
                           f"> {MAX_RANGE_DAYS} hari dipecah otomatis)")
+    ap.add_argument("--api-key", default=None, help=API_KEY_HELP)
     args = ap.parse_args()
 
     load_dotenv()
     try:
-        crawl(Path(args.out), get_nvd_api_key(), args.last_mod_days)
+        crawl(Path(args.out), get_nvd_api_key(args.api_key), args.last_mod_days)
     except RuntimeError as exc:
         sys.exit(f"[nvd_cve] {exc}")
 
