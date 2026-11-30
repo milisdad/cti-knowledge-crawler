@@ -48,16 +48,15 @@ yang tidak ditawarkan skor statis:
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env      # opsional, isi NVD_API_KEY kalau ada
-                          # atau berikan langsung: --api-key KEY
+# NVD API key (opsional): isi konstanta NVD_API_KEY di crawlers/nvd_cve.py,
+# atau cp .env.example .env lalu isi NVD_API_KEY di sana
 
 python run_all.py --out data                       # crawl semua sumber
-python run_all.py --out data --api-key KEY         # NVD API key lewat opsi
 python run_all.py --out data --last-mod-days 30     # hanya CVE 30 hari terakhir
 python run_all.py --out data --skip-vulnrichment    # lewati clone ~300 MB
 
 # atau jalankan satu per satu:
-python -m crawlers.nvd_cve --out data/nvd --last-mod-days 30 [--api-key KEY]
+python -m crawlers.nvd_cve --out data/nvd --last-mod-days 30
 python -m crawlers.attack --out data/attack
 python -m crawlers.cwe --out data/cwe
 python -m crawlers.capec --out data/capec
@@ -76,10 +75,10 @@ tambahan untuk LLM tanpa perlu parsing XML/STIX lagi di downstream.
 
 - NVD API: tanpa `NVD_API_KEY`, rate limit 5 request/30 detik (lambat untuk
   crawl penuh seluruh database CVE). Dengan key, 50 request/30 detik.
-  Key dapat diberikan lewat opsi `--api-key`, variabel lingkungan
-  `NVD_API_KEY`, atau berkas `.env`, dengan prioritas sesuai urutan itu.
-  Key di baris perintah terlihat di riwayat shell dan daftar proses, jadi
-  `.env` lebih aman untuk mesin bersama. Key dikirim lewat header `apiKey`,
+  Key diisi di konstanta `NVD_API_KEY` di `crawlers/nvd_cve.py`; bila
+  kosong, dipakai variabel lingkungan `NVD_API_KEY`, lalu berkas `.env`.
+  Repo ini publik, jadi jangan commit berkas itu dengan key terisi
+  (`.env` sudah masuk `.gitignore`). Key dikirim lewat header `apiKey`,
   dan tidak pernah dicetak ke log. Rentang `--last-mod-days` lebih dari
   120 hari dipecah otomatis karena NVD membatasi rentang tanggal maksimal
   120 hari. Respons 403/429/5xx dicoba ulang dengan jeda bertahap.

@@ -31,19 +31,16 @@ def load_dotenv(path: Path | None = None) -> None:
             os.environ[key] = value
 
 
-def get_nvd_api_key(cli_value: str | None = None) -> str | None:
+def get_nvd_api_key(code_value: str | None = None) -> str | None:
     """Tentukan NVD API key; string kosong dianggap tidak ada.
 
-    Prioritas: opsi --api-key > variabel lingkungan NVD_API_KEY > berkas .env
-    (load_dotenv tidak menimpa variabel yang sudah di-set di shell).
+    Prioritas: konstanta NVD_API_KEY di crawlers/nvd_cve.py > variabel
+    lingkungan NVD_API_KEY > berkas .env (load_dotenv tidak menimpa
+    variabel yang sudah di-set di shell).
     """
-    for candidate in (cli_value, os.getenv("NVD_API_KEY")):
+    for candidate in (code_value, os.getenv("NVD_API_KEY")):
         key = (candidate or "").strip()
         if key:
             return key
     return None
 
-
-API_KEY_HELP = ("NVD API key (opsional). Prioritas: opsi ini > variabel "
-                "lingkungan NVD_API_KEY > berkas .env. Catatan: key di baris "
-                "perintah terlihat di riwayat shell dan daftar proses.")
