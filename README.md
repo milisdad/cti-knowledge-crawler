@@ -74,6 +74,13 @@ tambahan untuk LLM tanpa perlu parsing XML/STIX lagi di downstream.
 
 - NVD API: tanpa `NVD_API_KEY`, rate limit 5 request/30 detik (lambat untuk
   crawl penuh seluruh database CVE). Dengan key, 50 request/30 detik.
+  Key dibaca otomatis dari `.env` (atau variabel lingkungan yang sudah
+  di-set di shell, yang lebih diutamakan), dikirim lewat header `apiKey`,
+  dan tidak pernah dicetak ke log. Rentang `--last-mod-days` lebih dari
+  120 hari dipecah otomatis karena NVD membatasi rentang tanggal maksimal
+  120 hari. Respons 403/429/5xx dicoba ulang dengan jeda bertahap.
+- This product uses data from the NVD API but is not endorsed or certified
+  by the NVD.
 - ATT&CK diperbarui berkala (sekitar 2x/tahun), jalankan ulang
   `crawlers/attack.py` untuk update ke versi terbaru.
 - CWE dan CAPEC diperbarui sekitar 1x/tahun.

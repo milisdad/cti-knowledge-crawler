@@ -14,7 +14,7 @@ from crawlers import (
     atomic_red_team, attack, capec, cisa_kev, cwe, d3fend, epss, nvd_cve,
     vulnrichment,
 )
-import os
+from crawlers.env import get_nvd_api_key, load_dotenv
 
 
 def main():
@@ -27,7 +27,8 @@ def main():
     args = ap.parse_args()
 
     base = Path(args.out)
-    api_key = os.getenv("NVD_API_KEY")
+    load_dotenv()               # baca NVD_API_KEY dari .env bila ada
+    api_key = get_nvd_api_key()
 
     print("=== NVD (CVE + CVSS) ===")
     nvd_cve.crawl(base / "nvd", api_key, args.last_mod_days)

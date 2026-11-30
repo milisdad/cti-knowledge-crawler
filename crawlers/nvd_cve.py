@@ -5,14 +5,24 @@ CVSS sudah termasuk dalam data NVD (field metrics.cvssMetricV31/V30/V2),
 jadi tidak perlu crawler terpisah untuk CVSS.
 
 Pemakaian:
-    export NVD_API_KEY=xxxxx   # opsional, tanpa key rate limit lebih ketat
-    python nvd_cve.py --out data/nvd --last-mod-days 30
+    cp .env.example .env       # isi NVD_API_KEY (opsional, dibaca otomatis)
+    python -m crawlers.nvd_cve --out data/nvd --last-mod-days 30
 
-Rate limit NVD: 5 req/30s tanpa API key, 50 req/30s dengan API key.
+Kepatuhan terhadap ketentuan NVD API 2.0
+(https://nvd.nist.gov/developers/start-here):
+- API key dikirim lewat header `apiKey`, tidak lewat URL, dan tidak pernah
+  dicetak ke log.
+- Rate limit: 5 request/30 detik tanpa key, 50 request/30 detik dengan key.
+- Rentang lastModStartDate/lastModEndDate maksimal 120 hari berturut-turut;
+  rentang yang lebih panjang dipecah otomatis menjadi beberapa jendela.
+- resultsPerPage maksimal 2000.
+- Respons 403/429/5xx (pembatasan rate atau gangguan server) dicoba ulang
+  dengan jeda bertahap; pesan galat NVD (header `message`) ditampilkan.
+- Atribusi: "This product uses data from the NVD API but is not endorsed
+  or certified by the NVD."
 """
 import argparse
 import json
-import os
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -20,50 +30,114 @@ from pathlib import Path
 
 import requests
 
+from crawlers.env import get_nvd_api_key, load_dotenv
+
 NVD_BASE = "https://services.nvd.nist.gov/rest/json/cves/2.0"
-PAGE_SIZE = 2000
+PAGE_SIZE = 2000            # batas maksimum resultsPerPage NVD
+MAX_RANGE_DAYS = 120        # batas maksimum rentang tanggal NVD
+SLEEP_NO_KEY = 6.5          # 5 req/30 detik -> minimal 6 detik per request
+SLEEP_WITH_KEY = 0.7        # 50 req/30 detik -> minimal 0,6 detik per request
+RETRY_STATUS = {403, 429, 500, 502, 503, 504}
+MAX_RETRIES = 5
+ATTRIBUTION = ("This product uses data from the NVD API but is not endorsed "
+               "or certified by the NVD.")
 
 
-def fetch_page(start_index: int, api_key: str | None, params: dict) -> dict:
-    headers = {"apiKey": api_key} if api_key else {}
+def nvd_timestamp(dt: datetime) -> str:
+    # NVD mensyaratkan offset dengan titik dua (+00:00), bukan format %z
+    # bawaan Python (+0000): request dengan +0000 ditolak (404).
+    return dt.strftime("%Y-%m-%dT%H:%M:%S.000+00:00")
+
+
+def date_windows(start: datetime, end: datetime) -> list[tuple[datetime, datetime]]:
+    """Pecah [start, end] menjadi jendela <= MAX_RANGE_DAYS hari."""
+    windows = []
+    cursor = start
+    while cursor < end:
+        window_end = min(cursor + timedelta(days=MAX_RANGE_DAYS), end)
+        windows.append((cursor, window_end))
+        cursor = window_end
+    return windows
+
+
+def fetch_page(session: requests.Session, start_index: int, params: dict,
+               base_sleep: float) -> dict:
     query = {"startIndex": start_index, "resultsPerPage": PAGE_SIZE, **params}
-    resp = requests.get(NVD_BASE, headers=headers, params=query, timeout=60)
-    resp.raise_for_status()
-    return resp.json()
+    for attempt in range(1, MAX_RETRIES + 1):
+        resp = session.get(NVD_BASE, params=query, timeout=60)
+        if resp.status_code == 200:
+            return resp.json()
+
+        nvd_msg = resp.headers.get("message", "").strip().rstrip(".")
+        if resp.status_code in RETRY_STATUS and attempt < MAX_RETRIES:
+            wait = max(base_sleep, 6.0) * (2 ** (attempt - 1))
+            print(f"[nvd_cve] HTTP {resp.status_code} {nvd_msg} "
+                  f"(percobaan {attempt}/{MAX_RETRIES}), tunggu {wait:.0f} detik",
+                  file=sys.stderr)
+            time.sleep(wait)
+            continue
+
+        hint = ""
+        if resp.status_code in (401, 403, 404) and "apiKey" in session.headers:
+            hint = " Periksa NVD_API_KEY: key mungkin salah, belum aktif, atau dicabut."
+        raise RuntimeError(
+            f"NVD API menolak request (HTTP {resp.status_code}): "
+            f"{nvd_msg or resp.reason}.{hint}"
+        )
+    raise RuntimeError("NVD API gagal setelah percobaan ulang maksimum")
 
 
 def crawl(out_dir: Path, api_key: str | None, last_mod_days: int | None) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    sleep_between = 6.5 if not api_key else 0.7  # jaga di bawah rate limit
+    sleep_between = SLEEP_WITH_KEY if api_key else SLEEP_NO_KEY
 
-    params = {}
+    session = requests.Session()
+    session.headers["User-Agent"] = "cti-knowledge-crawler"
+    if api_key:
+        session.headers["apiKey"] = api_key
+        print("[nvd_cve] NVD_API_KEY terpasang (50 req/30 detik)")
+    else:
+        print("[nvd_cve] NVD_API_KEY tidak di-set, pakai rate limit tanpa key "
+              "(5 req/30 detik, jauh lebih lambat).", file=sys.stderr)
+    print(f"[nvd_cve] {ATTRIBUTION}")
+
     if last_mod_days:
         end = datetime.now(timezone.utc)
         start = end - timedelta(days=last_mod_days)
-        # NVD API mensyaratkan offset dengan titik dua (+00:00), bukan format
-        # %z bawaan Python (+0000): request dengan +0000 ditolak (404).
-        params["lastModStartDate"] = start.strftime("%Y-%m-%dT%H:%M:%S.000+00:00")
-        params["lastModEndDate"] = end.strftime("%Y-%m-%dT%H:%M:%S.000+00:00")
+        windows = [{"lastModStartDate": nvd_timestamp(s),
+                    "lastModEndDate": nvd_timestamp(e)}
+                   for s, e in date_windows(start, end)]
+        if len(windows) > 1:
+            print(f"[nvd_cve] rentang {last_mod_days} hari dipecah menjadi "
+                  f"{len(windows)} jendela <= {MAX_RANGE_DAYS} hari")
+    else:
+        windows = [{}]  # tanpa filter tanggal = seluruh database
 
-    start_index = 0
-    total = None
     page_num = 0
-    while total is None or start_index < total:
-        data = fetch_page(start_index, api_key, params)
-        total = data.get("totalResults", 0)
-        vulns = data.get("vulnerabilities", [])
+    grand_total = 0
+    first_request = True
+    for w_idx, params in enumerate(windows):
+        start_index = 0
+        total = None
+        while total is None or start_index < total:
+            if not first_request:
+                time.sleep(sleep_between)
+            first_request = False
 
-        out_path = out_dir / f"cve_page_{page_num:04d}.json"
-        out_path.write_text(json.dumps(vulns, ensure_ascii=False, indent=2))
-        print(f"[nvd_cve] page {page_num}: {len(vulns)} item "
-              f"(index {start_index}/{total}) -> {out_path.name}")
+            data = fetch_page(session, start_index, params, sleep_between)
+            total = data.get("totalResults", 0)
+            vulns = data.get("vulnerabilities", [])
 
-        start_index += PAGE_SIZE
-        page_num += 1
-        if start_index < total:
-            time.sleep(sleep_between)
+            out_path = out_dir / f"cve_page_{page_num:04d}.json"
+            out_path.write_text(json.dumps(vulns, ensure_ascii=False, indent=2))
+            print(f"[nvd_cve] jendela {w_idx + 1}/{len(windows)} page {page_num}: "
+                  f"{len(vulns)} item (index {start_index}/{total}) -> {out_path.name}")
 
-    print(f"[nvd_cve] selesai. total {total} CVE, {page_num} halaman -> {out_dir}")
+            start_index += PAGE_SIZE
+            page_num += 1
+        grand_total += total or 0
+
+    print(f"[nvd_cve] selesai. total {grand_total} CVE, {page_num} halaman -> {out_dir}")
 
 
 def main():
@@ -71,15 +145,15 @@ def main():
     ap.add_argument("--out", default="data/nvd", help="Direktori output")
     ap.add_argument("--last-mod-days", type=int, default=None,
                      help="Hanya ambil CVE yang dimodifikasi N hari terakhir "
-                          "(kosongkan untuk crawl seluruh database)")
+                          "(kosongkan untuk crawl seluruh database; rentang "
+                          f"> {MAX_RANGE_DAYS} hari dipecah otomatis)")
     args = ap.parse_args()
 
-    api_key = os.getenv("NVD_API_KEY")
-    if not api_key:
-        print("[nvd_cve] NVD_API_KEY tidak di-set, pakai rate limit tanpa key "
-              "(5 req/30s, jauh lebih lambat).", file=sys.stderr)
-
-    crawl(Path(args.out), api_key, args.last_mod_days)
+    load_dotenv()
+    try:
+        crawl(Path(args.out), get_nvd_api_key(), args.last_mod_days)
+    except RuntimeError as exc:
+        sys.exit(f"[nvd_cve] {exc}")
 
 
 if __name__ == "__main__":
