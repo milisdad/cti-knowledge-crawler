@@ -75,7 +75,16 @@ def fetch_page(session: requests.Session, start_index: int, params: dict,
                base_sleep: float) -> dict:
     query = {"startIndex": start_index, "resultsPerPage": PAGE_SIZE, **params}
     for attempt in range(1, MAX_RETRIES + 1):
-        resp = session.get(NVD_BASE, params=query, timeout=60)
+        try:
+            resp = session.get(NVD_BASE, params=query, timeout=120)
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            if attempt == MAX_RETRIES:
+                raise
+            wait = max(base_sleep, 6.0) * (2 ** (attempt - 1))
+            print(f"[nvd_cve] {type(exc).__name__} (percobaan {attempt}/{MAX_RETRIES}), "
+                  f"tunggu {wait:.0f} detik", file=sys.stderr)
+            time.sleep(wait)
+            continue
         if resp.status_code == 200:
             return resp.json()
 
@@ -98,7 +107,8 @@ def fetch_page(session: requests.Session, start_index: int, params: dict,
     raise RuntimeError("NVD API gagal setelah percobaan ulang maksimum")
 
 
-def crawl(out_dir: Path, api_key: str | None, last_mod_days: int | None) -> None:
+def crawl(out_dir: Path, api_key: str | None, last_mod_days: int | None,
+          start_page: int = 0) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     sleep_between = SLEEP_WITH_KEY if api_key else SLEEP_NO_KEY
 
@@ -124,11 +134,15 @@ def crawl(out_dir: Path, api_key: str | None, last_mod_days: int | None) -> None
     else:
         windows = [{}]  # tanpa filter tanggal = seluruh database
 
-    page_num = 0
+    # start_page: lanjutkan crawl penuh yang terputus (hanya tanpa filter tanggal,
+    # karena di mode itu halaman N selalu = startIndex N * PAGE_SIZE).
+    if start_page and windows != [{}]:
+        raise ValueError("--start-page hanya untuk crawl penuh (tanpa --last-mod-days)")
+    page_num = start_page
     grand_total = 0
     first_request = True
     for w_idx, params in enumerate(windows):
-        start_index = 0
+        start_index = start_page * PAGE_SIZE
         total = None
         while total is None or start_index < total:
             if not first_request:
@@ -158,11 +172,13 @@ def main():
                      help="Hanya ambil CVE yang dimodifikasi N hari terakhir "
                           "(kosongkan untuk crawl seluruh database; rentang "
                           f"> {MAX_RANGE_DAYS} hari dipecah otomatis)")
+    ap.add_argument("--start-page", type=int, default=0,
+                    help="Lanjutkan crawl penuh yang terputus mulai halaman ini")
     args = ap.parse_args()
 
     load_dotenv()
     try:
-        crawl(Path(args.out), get_nvd_api_key(NVD_API_KEY), args.last_mod_days)
+        crawl(Path(args.out), get_nvd_api_key(NVD_API_KEY), args.last_mod_days, args.start_page)
     except RuntimeError as exc:
         sys.exit(f"[nvd_cve] {exc}")
 
