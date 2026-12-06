@@ -21,7 +21,7 @@ LLM, bukan basis data graph yang di-query terpisah.
 | CAPEC | MITRE | XML | Terms of use MITRE | `crawlers/capec.py` |
 | CISA KEV (Known Exploited Vulnerabilities) | CISA | JSON | Karya pemerintah AS | `crawlers/cisa_kev.py` |
 | EPSS (Exploit Prediction Scoring System) | FIRST.org | CSV (bulk) | Akses terbuka (tanpa nama lisensi OSS formal) | `crawlers/epss.py` |
-| D3FEND (mapping ke ATT&CK) | MITRE | JSON (API per technique ATT&CK) | Kontrak pemerintah AS, kode open source | `crawlers/d3fend.py` (butuh `data/attack` lebih dulu) |
+| D3FEND (mapping ke ATT&CK + ontologi teknik) | MITRE | JSON (API per technique ATT&CK, ontologi JSON-LD) | Kontrak pemerintah AS, kode open source | `crawlers/d3fend.py` (butuh `data/attack` lebih dulu) |
 | Atomic Red Team | Red Canary | YAML | MIT License | `crawlers/atomic_red_team.py` |
 | CISA Vulnrichment (SSVC + KEV per-CVE) | CISA | JSON (git) | CC0-1.0 | `crawlers/vulnrichment.py` |
 | CPE | NIST | XML/JSON | Karya pemerintah AS | belum diotomasi |
@@ -91,9 +91,12 @@ tambahan untuk LLM tanpa perlu parsing XML/STIX lagi di downstream.
   entri), jalankan ulang `crawlers/cisa_kev.py` untuk data terbaru.
 - EPSS diperbarui harian oleh FIRST.org (per Agustus 2026 mencakup lebih
   dari 360.000 CVE).
-- D3FEND: crawler mengambil CSV mapping inferensi (ATT&CK ke D3FEND),
-  bukan ontologi penuh (OWL/TTL). Cukup untuk kebutuhan pemetaan
-  technique-ke-countermeasure, tidak untuk query SPARQL/reasoning penuh.
+- D3FEND: crawler menghasilkan dua berkas. `attack_to_defend.json` berisi
+  mapping ATT&CK ke D3FEND dari API per technique (CSV inferensi lama sudah
+  HTTP 404). `d3fend_techniques.json` berisi ringkasan ontologi JSON-LD
+  (`d3fend.json`): setiap teknik D3-* dengan definisi, bagian "How it works",
+  sinonim, induk, taktik, dan artefak. Teknik analitik matematis (D3A-*)
+  dilewati. Bukan untuk query SPARQL/reasoning penuh.
 - Atomic Red Team: dependency `pyyaml` diperlukan (lihat
   `requirements.txt`). File `atomics/Indexes/index.yaml` yang diunduh
   berukuran sekitar 6.5 MB.
