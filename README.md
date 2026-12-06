@@ -21,7 +21,7 @@ LLM, bukan basis data graph yang di-query terpisah.
 | CAPEC | MITRE | XML | Terms of use MITRE | `crawlers/capec.py` |
 | CISA KEV (Known Exploited Vulnerabilities) | CISA | JSON | Karya pemerintah AS | `crawlers/cisa_kev.py` |
 | EPSS (Exploit Prediction Scoring System) | FIRST.org | CSV (bulk) | Akses terbuka (tanpa nama lisensi OSS formal) | `crawlers/epss.py` |
-| D3FEND (mapping ke ATT&CK) | MITRE | CSV | Kontrak pemerintah AS, kode open source | `crawlers/d3fend.py` |
+| D3FEND (mapping ke ATT&CK) | MITRE | JSON (API per technique ATT&CK) | Kontrak pemerintah AS, kode open source | `crawlers/d3fend.py` (butuh `data/attack` lebih dulu) |
 | Atomic Red Team | Red Canary | YAML | MIT License | `crawlers/atomic_red_team.py` |
 | CISA Vulnrichment (SSVC + KEV per-CVE) | CISA | JSON (git) | CC0-1.0 | `crawlers/vulnrichment.py` |
 | CPE | NIST | XML/JSON | Karya pemerintah AS | belum diotomasi |
