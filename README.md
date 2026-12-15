@@ -117,11 +117,20 @@ tambahan untuk LLM tanpa perlu parsing XML/STIX lagi di downstream.
 - Exploit-DB: crawler membaca indeks CSV resmi OffSec di
   `gitlab.com/exploit-database/exploitdb` (sekitar 10 MB), bukan scraping
   www.exploit-db.com. Hanya metadata yang diambil; kode exploit sengaja
-  tidak diunduh. Keluaran: `exploits.json` (satu entri per EDB-ID) dan
+  tidak diunduh. Keluaran: `exploits.json` (satu entri per EDB-ID),
   `cve_to_exploits.json` (per CVE: jumlah exploit, yang terverifikasi,
   modul Metasploit, tanggal exploit publik pertama/terakhir, tipe,
-  platform). Per Desember 2026: 47.182 exploit, 28.164 CVE unik.
-  `--shellcodes` menambah `shellcodes.json`.
+  platform), dan `metadata.json` (sumber, ref, waktu unduh). CSV menulis
+  satu baris per tag untuk exploit bertag ganda; crawler menggabungkannya
+  (per Desember 2026: 47.182 baris = 46.710 exploit, 28.164 CVE unik).
+  `--ref <tag>` mengunci snapshot harian (mis. `2026-12-14`) agar analisis
+  bisa diulang; `--shellcodes` menambah `shellcodes.json`.
+  Repo paket Kali (`gitlab.com/kalilinux/packages/exploitdb`) tidak
+  dipakai: isinya snapshot berkala dari repo resmi (dicek 2026-12-15:
+  versi 20261204, identik dengan tag resmi `2026-12-04`) ditambah
+  pengemasan Debian dan satu patch lokasi CSV untuk `searchsploit`. Setelah
+  snapshot itu OffSec mengoreksi 5.380 deskripsi dan 645 kolom kode CVE,
+  sehingga repo resmi memuat 232 CVE lebih banyak.
 - Direktori `data/` (hasil crawl) sengaja tidak di-commit (lihat
   `.gitignore`), jalankan crawler sendiri untuk memperoleh datanya.
 
