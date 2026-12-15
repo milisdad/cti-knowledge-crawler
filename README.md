@@ -2,7 +2,7 @@
 
 Kumpulan crawler untuk mengumpulkan korpus **Cyber Security Knowledge**
 (CVE, CVSS, CWE, CAPEC, MITRE ATT&CK, CISA KEV, EPSS, D3FEND, Atomic Red
-Team, CISA Vulnrichment) dari sumber resmi terbuka.
+Team, CISA Vulnrichment, Exploit-DB) dari sumber resmi terbuka.
 
 Teknik pengumpulan data mengikuti pendekatan yang dipakai Kurniawan et al.
 (2021, ATT&CK-KG) dan Ghidini et al. (2019, SEPSES Knowledge Graph), yaitu
@@ -24,6 +24,7 @@ LLM, bukan basis data graph yang di-query terpisah.
 | D3FEND (mapping ke ATT&CK + ontologi teknik) | MITRE | JSON (API per technique ATT&CK, ontologi JSON-LD) | Kontrak pemerintah AS, kode open source | `crawlers/d3fend.py` (butuh `data/attack` lebih dulu) |
 | Atomic Red Team | Red Canary | YAML | MIT License | `crawlers/atomic_red_team.py` |
 | CISA Vulnrichment (SSVC + KEV per-CVE) | CISA | JSON (git) | CC0-1.0 | `crawlers/vulnrichment.py` |
+| Exploit-DB (metadata exploit publik) | OffSec | CSV (repo GitLab resmi) | GPL-2.0 (repo exploitdb) | `crawlers/exploitdb.py` |
 | CPE | NIST | XML/JSON | Karya pemerintah AS | belum diotomasi |
 | Sigma Rules | SigmaHQ | YAML (git) | DRL 1.1 | belum diotomasi: `git clone https://github.com/SigmaHQ/sigma.git` |
 | Snort Rules | Cisco/Snort | `.rules` | GPLv2 (community rules) | belum diotomasi: `wget https://www.snort.org/downloads/community/community-rules.tar.gz` |
@@ -43,6 +44,10 @@ yang tidak ditawarkan skor statis:
   skenario MITRE ATT&CK").
 - **CISA Vulnrichment**: skor SSVC (urgensi penanganan) per CVE yang sudah
   dianalisis manual oleh CISA, plus cross-reference ke KEV.
+- **Exploit-DB**: CVE yang sudah punya **exploit publik** (kode PoC/exploit
+  tersedia bebas), lengkap dengan status terverifikasi dan modul Metasploit.
+  Melengkapi KEV (terbukti dieksploitasi), EPSS (peluang), dan CVSS
+  (keparahan) untuk prioritas penanganan.
 
 ## Menjalankan
 
@@ -65,6 +70,7 @@ python -m crawlers.epss --out data/epss
 python -m crawlers.d3fend --out data/d3fend
 python -m crawlers.atomic_red_team --out data/atomic_red_team
 python -m crawlers.vulnrichment --out data/vulnrichment
+python -m crawlers.exploitdb --out data/exploitdb
 ```
 
 Output masing-masing crawler adalah JSON yang sudah disederhanakan (ID,
@@ -108,6 +114,14 @@ tambahan untuk LLM tanpa perlu parsing XML/STIX lagi di downstream.
   setelah crawl selesai, kecuali dipanggil dengan `--keep-extract`.
   Butuh koneksi yang stabil untuk durasi unduhan; di jaringan lambat
   proses ini bisa memakan beberapa menit.
+- Exploit-DB: crawler membaca indeks CSV resmi OffSec di
+  `gitlab.com/exploit-database/exploitdb` (sekitar 10 MB), bukan scraping
+  www.exploit-db.com. Hanya metadata yang diambil; kode exploit sengaja
+  tidak diunduh. Keluaran: `exploits.json` (satu entri per EDB-ID) dan
+  `cve_to_exploits.json` (per CVE: jumlah exploit, yang terverifikasi,
+  modul Metasploit, tanggal exploit publik pertama/terakhir, tipe,
+  platform). Per Desember 2026: 47.182 exploit, 28.164 CVE unik.
+  `--shellcodes` menambah `shellcodes.json`.
 - Direktori `data/` (hasil crawl) sengaja tidak di-commit (lihat
   `.gitignore`), jalankan crawler sendiri untuk memperoleh datanya.
 
@@ -129,3 +143,5 @@ tambahan untuk LLM tanpa perlu parsing XML/STIX lagi di downstream.
   [github.com/redcanaryco/atomic-red-team](https://github.com/redcanaryco/atomic-red-team)
 - CISA. *Vulnrichment.*
   [github.com/cisagov/vulnrichment](https://github.com/cisagov/vulnrichment)
+- OffSec. *Exploit Database.*
+  [gitlab.com/exploit-database/exploitdb](https://gitlab.com/exploit-database/exploitdb)
