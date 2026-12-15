@@ -1,0 +1,167 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="24.0.0">
+  <diagram id="cti-arsitektur" name="Arsitektur CTI olla">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Arsitektur CTI Knowledge + LLM di olla (RTX 3060 12 GB)" style="text;html=0;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="-20" width="700" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Lapisan (latar) ===== -->
+        <mxCell id="l3" value="L6  KLIEN" style="rounded=1;whiteSpace=wrap;html=0;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1000" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="l2" value="L5  ORKESTRASI &amp; RETRIEVAL  (olla, systemd user service)" style="rounded=1;whiteSpace=wrap;html=0;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="170" width="1000" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="l1" value="L4  MODEL / INFERENSI  (Ollama :11434, flash-attn, KV q8_0, keep_alive 24h)" style="rounded=1;whiteSpace=wrap;html=0;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fillColor=#ffe6cc;strokeColor=#d79b00;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="350" width="1000" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="lt" value="L3  PELATIHAN  (opsional, offline)" style="rounded=1;whiteSpace=wrap;html=0;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fillColor=#e1d5e7;strokeColor=#9673a6;dashed=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="1000" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="ld" value="L2  DATA LATIH" style="rounded=1;whiteSpace=wrap;html=0;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="650" width="1000" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="l0" value="L1  DATA MENTAH  (timer mingguan, Minggu 02:00)" style="rounded=1;whiteSpace=wrap;html=0;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="770" width="1000" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- ===== L3 ===== -->
+        <mxCell id="librechat" value="LibreChat :3080&#xa;model: cti-soc-gemma4-kb:12b&#xa;MCP: web" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="80" y="55" width="420" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="opencode" value="OpenCode @ X270 (agentik)&#xa;model: cti-soc-gemma4-agent:12b&#xa;MCP: web + cti_search" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="560" y="55" width="420" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ===== L2 ===== -->
+        <mxCell id="proxy" value="RAG proxy :11435  (cti-kb-proxy)&#xa;*-kb    : auto-RAG + gerbang relevansi&#xa;*-agent : tanpa auto-RAG, prompt SOC + aturan tool&#xa;POST /v1/kb/search" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="80" y="205" width="420" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp" value="Web MCP :8790  (cti-web-mcp)&#xa;web_search  (SearXNG :8890)&#xa;fetch_url  (hanya IP publik)&#xa;cti_search  (korpus CTI lokal)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="560" y="205" width="420" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ===== L1 ===== -->
+        <mxCell id="ollama" value="cti-soc-gemma4:12b  (PRODUKSI, tanpa fine-tune)&#xa;prompt SOC Indonesia, ctx 32k, draft model&#xa;cadangan: gemma4:12b, cti-soc-redsage:8b" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#d79b00;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="385" width="560" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="embed" value="qwen3-embedding:0.6b&#xa;(embedding untuk RAG)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="680" y="385" width="300" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ===== LT ===== -->
+        <mxCell id="qlora" value="QLoRA 4-bit&#xa;train_qlora.py (adapter LoRA)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#9673a6;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="535" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="merge" value="Merge + GGUF Q4_K_M&#xa;+ Modelfile" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#9673a6;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="535" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="bench" value="bench.py (GERBANG EVAL)&#xa;kecepatan, fakta, halusinasi,&#xa;penolakan ID palsu, bahasa" style="rhombus;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="520" width="240" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="note" value="Fakta tetap lewat RAG.&#xa;QLoRA hanya untuk gaya/format&#xa;dan perilaku (mis. menolak ID palsu)." style="text;html=0;align=left;verticalAlign=middle;fontSize=11;fontStyle=2;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="820" y="535" width="210" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== LD ===== -->
+        <mxCell id="train" value="data/training/train.jsonl (43.887)&#xa;val.jsonl (895)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="80" y="685" width="420" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="evalset" value="cti-eval/sft.jsonl (7.298)&#xa;sft_grounded.jsonl (3.418)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="560" y="685" width="420" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- ===== L0 ===== -->
+        <mxCell id="kb" value="kb.sqlite (indeks RAG)&#xa;CVE 419.891 · CWE 984 · ATT&amp;CK 706&#xa;CAPEC 615 · D3FEND 272 · Atomic 1.950" style="shape=cylinder3;whiteSpace=wrap;html=0;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="80" y="800" width="280" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="datajson" value="data/*.json&#xa;ATT&amp;CK, CAPEC, CWE, D3FEND, Atomic,&#xa;NVD, CISA KEV, EPSS" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="410" y="800" width="280" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="crawler" value="CTI Crawler&#xa;(cti-knowledge-crawler)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="740" y="800" width="240" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Panah ===== -->
+        <mxCell id="e1" value="LAN / Tailscale (HTTP)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="librechat" target="proxy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="SSH tunnel (X270 → olla, Tailscale)&#xa;127.0.0.1:11435" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0;exitY=0.5;entryX=1;entryY=0.25;dashed=1;strokeColor=#b85450;fontColor=#b85450;" edge="1" parent="1" source="opencode" target="proxy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="90" />
+              <mxPoint x="530" y="230" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="SSH tunnel&#xa;127.0.0.1:8790" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=1;strokeColor=#b85450;fontColor=#b85450;" edge="1" parent="1" source="opencode" target="mcp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="cti_search → /v1/kb/search" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0;exitY=0.75;entryX=1;entryY=0.75;" edge="1" parent="1" source="mcp" target="proxy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="chat / generate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0.5;exitY=1;entryX=0.3;entryY=0;" edge="1" parent="1" source="proxy" target="ollama">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="embed kueri" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="proxy" target="embed">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="255" />
+              <mxPoint x="530" y="340" />
+              <mxPoint x="830" y="340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="baca (RAG)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;strokeColor=#82b366;fontColor=#82b366;" edge="1" parent="1" source="kb" target="proxy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="22" y="835" />
+              <mxPoint x="22" y="255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="crawl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="crawler" target="datajson">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="indeks + embedding" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="datajson" target="kb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="build_dataset.py" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0.5;exitY=0;entryX=0.75;entryY=1;strokeColor=#d6b656;fontColor=#8a6d00;" edge="1" parent="1" source="datajson" target="train">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0.5;exitY=0;entryX=0.25;entryY=1;strokeColor=#d6b656;" edge="1" parent="1" source="datajson" target="evalset">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="latih" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0.25;exitY=0;entryX=0.5;entryY=1;dashed=1;strokeColor=#9673a6;" edge="1" parent="1" source="train" target="qlora">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#9673a6;" edge="1" parent="1" source="qlora" target="merge">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="kandidat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#9673a6;" edge="1" parent="1" source="merge" target="bench">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="set eval" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;dashed=1;strokeColor=#9673a6;" edge="1" parent="1" source="evalset" target="bench">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" value="LOLOS → promosi ke produksi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;html=0;exitX=0.5;exitY=0;entryX=0.9;entryY=1;dashed=1;strokeColor=#b85450;fontColor=#b85450;fontStyle=1;" edge="1" parent="1" source="bench" target="ollama">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="490" />
+              <mxPoint x="584" y="490" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ===== Legenda ===== -->
+        <mxCell id="legend" value="Legenda:  garis tegas = jalur produksi  |  garis putus-putus ungu = pelatihan opsional  |  garis putus-putus merah = akses jarak jauh lewat SSH tunnel atau gerbang promosi" style="text;html=0;align=left;verticalAlign=middle;fontSize=11;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="890" width="1000" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
