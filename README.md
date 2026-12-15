@@ -70,7 +70,8 @@ python -m crawlers.epss --out data/epss
 python -m crawlers.d3fend --out data/d3fend
 python -m crawlers.atomic_red_team --out data/atomic_red_team
 python -m crawlers.vulnrichment --out data/vulnrichment
-python -m crawlers.exploitdb --out data/exploitdb
+python -m crawlers.exploitdb --out data/exploitdb          # CSV saja
+python -m crawlers.exploitdb --out data/exploitdb --git    # clone awal, lalu sinkron
 ```
 
 Output masing-masing crawler adalah JSON yang sudah disederhanakan (ID,
@@ -125,6 +126,13 @@ tambahan untuk LLM tanpa perlu parsing XML/STIX lagi di downstream.
   (per Desember 2026: 47.182 baris = 46.710 exploit, 28.164 CVE unik).
   `--ref <tag>` mengunci snapshot harian (mis. `2026-12-14`) agar analisis
   bisa diulang; `--shellcodes` menambah `shellcodes.json`.
+  `--git`: clone awal repo resmi ke `data/exploitdb/repo` (partial clone,
+  sekitar 400 MB termasuk seluruh kode exploit, sekitar 30 detik), lalu
+  setiap jalan berikutnya `git fetch` dari repo utama (beberapa detik).
+  Mode ini menulis `changes.json`: EDB-ID yang ditambah, dihapus, dan yang
+  metadatanya berubah per kolom sejak sinkronisasi sebelumnya; riwayat
+  koreksi lengkap tersedia lewat `git log -p files_exploits.csv`. Folder
+  `repo/` berisi kode exploit: jangan di-commit atau dibagikan.
   Repo paket Kali (`gitlab.com/kalilinux/packages/exploitdb`) tidak
   dipakai: isinya snapshot berkala dari repo resmi (dicek 2026-12-15:
   versi 20261204, identik dengan tag resmi `2026-12-04`) ditambah
